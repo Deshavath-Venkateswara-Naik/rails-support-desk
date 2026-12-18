@@ -1,0 +1,10 @@
+<p><%= link_to "Back to tickets", tickets_path %></p>
+<h1><%= @ticket.title %></h1>
+<ul>
+  <li>Status: <%= @ticket.status.humanize %></li>
+  <li>Priority: <%= @ticket.priority.humanize %></li>
+  <li>Customer: <%= @ticket.customer.name %></li>
+  <li>Agent: <%= @ticket.agent&.name || "Unassigned" %></li>
+  <li>Created: <%= l @ticket.created_at, format: :short %></li>
+</ul>
+<%= simple_format h(@ticket.description) %>
