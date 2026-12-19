@@ -24,14 +24,20 @@
   </head>
 
   <body>
-    <% if authenticated? %>
-      <nav>
-        Signed in as <%= Current.user.name %> (<%= Current.user.role %>)
-        <%= button_to "Sign out", session_path, method: :delete %>
-      </nav>
-    <% end %>
-    <p style="color: green"><%= notice %></p>
-    <p style="color: red"><%= alert %></p>
-    <%= yield %>
+    <header class="topbar">
+      <%= link_to "Support Desk", root_path, class: "brand" %>
+      <% if authenticated? %>
+        <div class="who">
+          <span><%= Current.user.name %></span>
+          <span class="role-tag"><%= Current.user.role %></span>
+          <%= button_to "Sign out", session_path, method: :delete %>
+        </div>
+      <% end %>
+    </header>
+    <main>
+      <% if notice.present? %><div class="flash flash-notice"><%= notice %></div><% end %>
+      <% if alert.present? %><div class="flash flash-alert"><%= alert %></div><% end %>
+      <%= yield %>
+    </main>
   </body>
 </html>

@@ -1,14 +1,17 @@
-<p><%= link_to "Back to tickets", tickets_path %></p>
+<%= link_to "Back to tickets", tickets_path, class: "back" %>
 <h1><%= @ticket.title %></h1>
-<ul>
-  <li>Status: <%= @ticket.status.humanize %></li>
-  <li>Priority: <%= @ticket.priority.humanize %></li>
-  <li>Customer: <%= @ticket.customer.name %></li>
-  <li>Agent: <%= @ticket.agent&.name || "Unassigned" %></li>
-  <li>Created: <%= l @ticket.created_at, format: :short %></li>
-</ul>
-<%= simple_format h(@ticket.description) %>
+<div class="card">
+  <dl class="meta">
+    <div><dt>Status</dt><dd><span class="badge badge-<%= @ticket.status %>"><%= @ticket.status.humanize %></span></dd></div>
+    <div><dt>Priority</dt><dd><span class="badge badge-<%= @ticket.priority %>"><%= @ticket.priority.humanize %></span></dd></div>
+    <div><dt>Customer</dt><dd><%= @ticket.customer.name %></dd></div>
+    <div><dt>Agent</dt><dd><% if @ticket.agent %><%= @ticket.agent.name %><% else %><span class="unassigned">Unassigned</span><% end %></dd></div>
+    <div><dt>Created</dt><dd><%= l @ticket.created_at, format: :short %></dd></div>
+  </dl>
+  <%= simple_format h(@ticket.description) %>
+</div>
 
+<div class="actions">
 <%# These buttons are only a convenience. The server re-checks every rule. %>
 <% if @ticket.claimable_by?(Current.user) %>
   <%= button_to "Claim this ticket", ticket_claim_path(@ticket), method: :post %>
@@ -24,31 +27,36 @@
 <% if @ticket.reopenable_by?(Current.user) %>
   <%= button_to "Reopen ticket", ticket_status_path(@ticket), method: :patch, params: { to_status: "open" } %>
 <% end %>
+</div>
 
 <h2>Comments</h2>
 <% if @comments.empty? %>
-  <p>No comments yet.</p>
+  <p class="empty">No comments yet.</p>
 <% end %>
 <% @comments.each do |comment| %>
-  <div style="border: 1px solid #ccc; padding: 6px; margin: 6px 0; <%= "background: #fff4d6;" if comment.internal? %>">
-    <strong><%= comment.user.name %></strong>
-    <small><%= l comment.created_at, format: :short %></small>
-    <%= "(internal note)" if comment.internal? %>
+  <div class="comment <%= "internal" if comment.internal? %>">
+    <header>
+      <strong><%= comment.user.name %></strong>
+      <span class="time"><%= l comment.created_at, format: :short %></span>
+      <% if comment.internal? %><span class="internal-tag">Internal note</span><% end %>
+    </header>
     <%= simple_format h(comment.body) %>
   </div>
 <% end %>
 
+<div class="card">
 <%= form_with model: [ @ticket, @comment ] do |form| %>
-  <div><%= form.text_area :body, rows: 3, placeholder: "Write a comment" %></div>
+  <div class="field"><%= form.text_area :body, rows: 3, placeholder: "Write a comment" %></div>
   <% if Current.user.agent? %>
-    <div><%= form.check_box :internal %> <%= form.label :internal, "Internal note (hidden from the customer)" %></div>
+    <div class="checkbox"><%= form.check_box :internal %> <%= form.label :internal, "Internal note (hidden from the customer)" %></div>
   <% end %>
-  <div><%= form.submit "Add comment" %></div>
+  <%= form.submit "Add comment" %>
 <% end %>
+</div>
 
 <h2>History</h2>
 <% if @status_changes.empty? %>
-  <p>No status changes yet.</p>
+  <p class="empty">No status changes yet.</p>
 <% else %>
   <table>
     <thead><tr><th>When</th><th>Who</th><th>From</th><th>To</th></tr></thead>

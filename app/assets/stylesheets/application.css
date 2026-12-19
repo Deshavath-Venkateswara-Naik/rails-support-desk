@@ -1,10 +1,128 @@
-/*
- * This is a manifest file that'll be compiled into application.css.
- *
- * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
- * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
- * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
- * depending on specificity.
- *
- * Consider organizing styles into separate files for maintainability.
- */
+/* Support Desk styles: plain CSS, no build step. */
+:root {
+  --bg: #f4f6f9;
+  --card: #ffffff;
+  --text: #1f2933;
+  --muted: #6b7785;
+  --border: #dde3ea;
+  --primary: #2459d6;
+  --primary-dark: #1b45a8;
+  --danger: #c0392b;
+  --radius: 8px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1 { font-size: 1.6rem; margin: 0 0 1rem; }
+h2 { font-size: 1.15rem; margin: 2rem 0 .75rem; }
+
+/* Top bar */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .6rem 1.5rem; background: #14213d; color: #fff;
+}
+.topbar .brand { color: #fff; font-weight: 700; }
+.topbar .who { display: flex; align-items: center; gap: .75rem; font-size: .9rem; }
+.topbar form { margin: 0; }
+.role-tag {
+  background: rgba(255,255,255,.18); border-radius: 999px;
+  padding: .05rem .6rem; font-size: .75rem; text-transform: capitalize;
+}
+
+main { max-width: 960px; margin: 1.5rem auto; padding: 0 1rem; }
+
+/* Flash messages */
+.flash { padding: .6rem 1rem; border-radius: var(--radius); margin-bottom: 1rem; }
+.flash-notice { background: #e3f6ea; color: #1d6b3a; border: 1px solid #b7e4c7; }
+.flash-alert { background: #fdeaea; color: #8e2a20; border: 1px solid #f3c1bc; }
+
+/* Buttons and forms */
+button, input[type="submit"] {
+  font: inherit; cursor: pointer; border: 0; border-radius: var(--radius);
+  padding: .5rem 1rem; background: var(--primary); color: #fff;
+}
+button:hover, input[type="submit"]:hover { background: var(--primary-dark); }
+.topbar button { background: rgba(255,255,255,.15); padding: .3rem .8rem; font-size: .85rem; }
+.topbar button:hover { background: rgba(255,255,255,.28); }
+form.button_to { display: inline-block; margin: 0 .5rem .5rem 0; }
+
+input[type="text"], input[type="email"], input[type="password"], textarea, select {
+  font: inherit; width: 100%; padding: .5rem .65rem;
+  border: 1px solid var(--border); border-radius: var(--radius); background: #fff;
+}
+input:focus, textarea:focus, select:focus {
+  outline: 2px solid rgba(36,89,214,.35); border-color: var(--primary);
+}
+label { font-weight: 600; display: block; margin-bottom: .25rem; }
+.field { margin-bottom: 1rem; }
+.checkbox { display: flex; align-items: center; gap: .5rem; margin: .5rem 0; }
+.checkbox label { margin: 0; font-weight: 400; }
+.checkbox input { width: auto; }
+.errors { background: #fdeaea; border: 1px solid #f3c1bc; color: #8e2a20; padding: .6rem 1rem 0.6rem 2rem; border-radius: var(--radius); margin-bottom: 1rem; }
+
+/* Cards */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem;
+}
+.auth-card { max-width: 380px; margin: 4rem auto; }
+
+/* Toolbar: filters + new ticket */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+.filters { display: flex; flex-wrap: wrap; gap: .4rem; }
+.filter {
+  padding: .25rem .8rem; border: 1px solid var(--border); border-radius: 999px;
+  background: #fff; color: var(--text); font-size: .9rem;
+}
+.filter.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn {
+  display: inline-block; padding: .5rem 1rem; background: var(--primary);
+  color: #fff; border-radius: var(--radius);
+}
+.btn:hover { background: var(--primary-dark); text-decoration: none; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; background: var(--card);
+  border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--border); }
+th { background: #eef2f7; font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: #f8fafc; }
+.empty { color: var(--muted); text-align: center; padding: 2rem; }
+
+/* Badges */
+.badge { display: inline-block; padding: .1rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 600; }
+.badge-open { background: #fff1d6; color: #8a5a00; }
+.badge-in_progress { background: #dbe8ff; color: #1b45a8; }
+.badge-resolved { background: #dff5e6; color: #1d6b3a; }
+.badge-low { background: #eef2f7; color: #52606d; }
+.badge-medium { background: #e8e0fb; color: #5a3fb0; }
+.badge-high { background: #fde0dd; color: #a3281c; }
+.unassigned { color: var(--muted); font-style: italic; }
+
+/* Ticket page */
+.meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .75rem 1.5rem; margin: 0 0 1rem; }
+.meta dt { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.meta dd { margin: 0; font-weight: 600; }
+.actions { margin: 1rem 0; }
+
+/* Comments */
+.comment { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: .75rem 1rem; margin-bottom: .6rem; }
+.comment.internal { background: #fff7de; border-color: #f0dc99; }
+.comment header { display: flex; gap: .6rem; align-items: baseline; font-size: .9rem; }
+.comment .time { color: var(--muted); font-size: .8rem; }
+.comment p { margin: .4rem 0 0; }
+.internal-tag { background: #f0c94d; color: #5c4400; border-radius: 999px; font-size: .7rem; font-weight: 700; padding: .05rem .5rem; }
+
+.back { display: inline-block; margin-bottom: .75rem; font-size: .9rem; }
