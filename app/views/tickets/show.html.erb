@@ -8,3 +8,34 @@
   <li>Created: <%= l @ticket.created_at, format: :short %></li>
 </ul>
 <%= simple_format h(@ticket.description) %>
+
+<%# These buttons are only a convenience. The server re-checks every rule. %>
+<% if @ticket.claimable_by?(Current.user) %>
+  <%= button_to "Claim this ticket", ticket_claim_path(@ticket), method: :post %>
+<% end %>
+<% if @ticket.releasable_by?(Current.user) %>
+  <%= button_to "Release ticket", ticket_claim_path(@ticket), method: :delete %>
+<% end %>
+<% if Current.user.agent? && @ticket.agent_id == Current.user.id && @ticket.next_status %>
+  <%= button_to "Move to #{@ticket.next_status.humanize}", ticket_status_path(@ticket),
+                method: :patch, params: { to_status: @ticket.next_status } %>
+<% end %>
+
+<h2>History</h2>
+<% if @status_changes.empty? %>
+  <p>No status changes yet.</p>
+<% else %>
+  <table>
+    <thead><tr><th>When</th><th>Who</th><th>From</th><th>To</th></tr></thead>
+    <tbody>
+      <% @status_changes.each do |change| %>
+        <tr>
+          <td><%= l change.created_at, format: :short %></td>
+          <td><%= change.changed_by.name %></td>
+          <td><%= change.from_status.humanize %></td>
+          <td><%= change.to_status.humanize %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

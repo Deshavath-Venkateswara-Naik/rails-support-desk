@@ -34,7 +34,7 @@ RSpec.describe Ticket, type: :model do
 
   describe ".with_status" do
     let!(:open_ticket) { create(:ticket) }
-    let!(:resolved) { create(:ticket, status: :resolved) }
+    let!(:resolved) { create(:ticket, :resolved) }
 
     it "filters by a valid status" do
       expect(Ticket.with_status("resolved")).to contain_exactly(resolved)
