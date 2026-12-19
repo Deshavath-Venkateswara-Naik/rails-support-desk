@@ -10,6 +10,7 @@ class TicketsController < ApplicationController
   def show
     # Scoped lookup: a ticket the user may not see raises RecordNotFound (404).
     @ticket = Ticket.visible_to(Current.user).find(params[:id])
+    @status_changes = @ticket.status_changes.includes(:changed_by).chronological
   end
 
   def new

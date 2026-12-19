@@ -39,9 +39,9 @@ RSpec.describe "Tickets", type: :request do
         queries.size
       end
 
-      create(:ticket, customer: alice, agent: agent, status: :in_progress)
+      create(:ticket, :in_progress, customer: alice, agent: agent)
       few = count_user_queries.call
-      create_list(:ticket, 5, customer: bob, agent: agent, status: :in_progress)
+      create_list(:ticket, 5, :in_progress, customer: bob, agent: agent)
       many = count_user_queries.call
 
       expect(many).to eq(few)

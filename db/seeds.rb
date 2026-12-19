@@ -45,4 +45,16 @@ if Ticket.none?
   end
 end
 
+# History for seeded tickets that are past "open" (safe to run repeatedly).
+Ticket.where.not(status: "open").includes(:agent).find_each do |ticket|
+  next if ticket.status_changes.exists?
+
+  steps = [ %w[open in_progress] ]
+  steps << %w[in_progress resolved] if ticket.status_resolved?
+  steps.each_with_index do |(from, to), i|
+    ticket.status_changes.create!(changed_by: ticket.agent, from_status: from, to_status: to,
+                                  created_at: ticket.created_at + (i + 1).hours)
+  end
+end
+
 puts "Seeded #{User.customer.count} customers, #{User.agent.count} agents, #{Ticket.count} tickets."

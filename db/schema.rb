@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_200117) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_182849) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -21,6 +21,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_200117) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_sessions_on_user_id"
+  end
+
+  create_table "status_changes", force: :cascade do |t|
+    t.bigint "ticket_id", null: false
+    t.bigint "changed_by_id", null: false
+    t.string "from_status", null: false
+    t.string "to_status", null: false
+    t.datetime "created_at", null: false
+    t.index ["changed_by_id"], name: "index_status_changes_on_changed_by_id"
+    t.index ["ticket_id"], name: "index_status_changes_on_ticket_id"
+    t.check_constraint "from_status::text = ANY (ARRAY['open'::character varying, 'in_progress'::character varying, 'resolved'::character varying]::text[])", name: "status_changes_from_check"
+    t.check_constraint "to_status::text = ANY (ARRAY['open'::character varying, 'in_progress'::character varying, 'resolved'::character varying]::text[])", name: "status_changes_to_check"
   end
 
   create_table "tickets", force: :cascade do |t|
@@ -36,6 +48,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_200117) do
     t.index ["customer_id"], name: "index_tickets_on_customer_id"
     t.index ["status"], name: "index_tickets_on_status"
     t.check_constraint "priority::text = ANY (ARRAY['low'::character varying, 'medium'::character varying, 'high'::character varying]::text[])", name: "tickets_priority_check"
+    t.check_constraint "status::text = 'open'::text OR agent_id IS NOT NULL", name: "tickets_active_requires_agent_check"
     t.check_constraint "status::text = ANY (ARRAY['open'::character varying, 'in_progress'::character varying, 'resolved'::character varying]::text[])", name: "tickets_status_check"
   end
 
@@ -51,6 +64,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_200117) do
   end
 
   add_foreign_key "sessions", "users"
+  add_foreign_key "status_changes", "tickets"
+  add_foreign_key "status_changes", "users", column: "changed_by_id"
   add_foreign_key "tickets", "users", column: "agent_id"
   add_foreign_key "tickets", "users", column: "customer_id"
 end
