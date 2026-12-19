@@ -61,4 +61,46 @@ RSpec.describe "Changing ticket status", type: :request do
     get ticket_path(ticket)
     expect(response.body).to include("History", agent.name, "Open", "In progress")
   end
+
+  describe "reopening" do
+    let!(:resolved) { create(:ticket, :resolved, customer: customer) }
+
+    it "lets the customer reopen their resolved ticket" do
+      sign_in_as(customer)
+      patch ticket_status_path(resolved), params: { to_status: "open" }
+      expect(resolved.reload.status).to eq("open")
+      expect(resolved.status_changes.last.changed_by).to eq(customer)
+    end
+
+    it "shows the Reopen button only to the owner of a resolved ticket" do
+      sign_in_as(customer)
+      get ticket_path(resolved)
+      expect(response.body).to include("Reopen ticket")
+
+      get ticket_path(ticket)
+      expect(response.body).not_to include("Reopen ticket")
+    end
+
+    it "forbids a different customer (404, they cannot see the ticket)" do
+      sign_in_as(create(:customer))
+      patch ticket_status_path(resolved), params: { to_status: "open" }
+      expect(response).to have_http_status(:not_found)
+      expect(resolved.reload.status).to eq("resolved")
+    end
+
+    it "forbids an agent from reopening" do
+      sign_in_as(agent)
+      patch ticket_status_path(resolved), params: { to_status: "open" }
+      expect(response).to have_http_status(:forbidden)
+      expect(resolved.reload.status).to eq("resolved")
+    end
+
+    it "does not let a customer reopen a ticket that is not resolved" do
+      sign_in_as(customer)
+      patch ticket_status_path(ticket), params: { to_status: "open" }
+      expect(flash[:alert]).to be_present
+      expect(ticket.reload.status).to eq("open")
+      expect(StatusChange.count).to eq(0)
+    end
+  end
 end

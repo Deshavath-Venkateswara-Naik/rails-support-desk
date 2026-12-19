@@ -6,6 +6,7 @@ class Ticket < ApplicationRecord
   enum :status, { open: "open", in_progress: "in_progress", resolved: "resolved" }, default: :open, prefix: true
 
   has_many :status_changes, dependent: :destroy
+  has_many :comments, dependent: :destroy
 
   # The only allowed forward steps. Anything else is rejected by the service.
   NEXT_STATUS = { "open" => "in_progress", "in_progress" => "resolved" }.freeze
@@ -21,6 +22,10 @@ class Ticket < ApplicationRecord
 
   def next_status
     NEXT_STATUS[status]
+  end
+
+  def reopenable_by?(user)
+    status_resolved? && user.customer? && customer_id == user.id
   end
 
   def claimable_by?(user)
