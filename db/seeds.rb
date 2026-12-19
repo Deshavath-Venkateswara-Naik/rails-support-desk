@@ -57,4 +57,13 @@ Ticket.where.not(status: "open").includes(:agent).find_each do |ticket|
   end
 end
 
+# A few comments, including internal agent notes (safe to run repeatedly).
+Ticket.where.not(agent_id: nil).limit(6).each do |ticket|
+  next if ticket.comments.exists?
+
+  ticket.comments.create!(user: ticket.customer, body: "Any update on this? It is blocking my work.")
+  ticket.comments.create!(user: ticket.agent, body: "Thanks for reporting. I am looking into it now.")
+  ticket.comments.create!(user: ticket.agent, internal: true, body: "Internal: check the logs before replying again.")
+end
+
 puts "Seeded #{User.customer.count} customers, #{User.agent.count} agents, #{Ticket.count} tickets."

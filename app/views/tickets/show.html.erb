@@ -21,6 +21,31 @@
                 method: :patch, params: { to_status: @ticket.next_status } %>
 <% end %>
 
+<% if @ticket.reopenable_by?(Current.user) %>
+  <%= button_to "Reopen ticket", ticket_status_path(@ticket), method: :patch, params: { to_status: "open" } %>
+<% end %>
+
+<h2>Comments</h2>
+<% if @comments.empty? %>
+  <p>No comments yet.</p>
+<% end %>
+<% @comments.each do |comment| %>
+  <div style="border: 1px solid #ccc; padding: 6px; margin: 6px 0; <%= "background: #fff4d6;" if comment.internal? %>">
+    <strong><%= comment.user.name %></strong>
+    <small><%= l comment.created_at, format: :short %></small>
+    <%= "(internal note)" if comment.internal? %>
+    <%= simple_format h(comment.body) %>
+  </div>
+<% end %>
+
+<%= form_with model: [ @ticket, @comment ] do |form| %>
+  <div><%= form.text_area :body, rows: 3, placeholder: "Write a comment" %></div>
+  <% if Current.user.agent? %>
+    <div><%= form.check_box :internal %> <%= form.label :internal, "Internal note (hidden from the customer)" %></div>
+  <% end %>
+  <div><%= form.submit "Add comment" %></div>
+<% end %>
+
 <h2>History</h2>
 <% if @status_changes.empty? %>
   <p>No status changes yet.</p>

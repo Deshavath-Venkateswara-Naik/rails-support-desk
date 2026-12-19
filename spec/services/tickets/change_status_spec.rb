@@ -26,6 +26,42 @@ RSpec.describe Tickets::ChangeStatus do
     end
   end
 
+  describe "reopening" do
+    let(:resolved) { create(:ticket, :resolved) }
+
+    it "lets the ticket's customer reopen a resolved ticket and keeps the agent" do
+      expect {
+        service.call(ticket: resolved, actor: resolved.customer, to_status: "open")
+      }.to change(StatusChange, :count).by(1)
+
+      expect(resolved.reload).to have_attributes(status: "open", agent_id: resolved.agent_id)
+      expect(resolved.status_changes.last).to have_attributes(
+        changed_by: resolved.customer, from_status: "resolved", to_status: "open"
+      )
+    end
+
+    it "rejects another customer" do
+      expect { service.call(ticket: resolved, actor: create(:customer), to_status: "open") }
+        .to raise_error(Tickets::ChangeStatus::NotAllowed)
+      expect(resolved.reload.status).to eq("resolved")
+    end
+
+    it "rejects an agent reopening" do
+      expect { service.call(ticket: resolved, actor: resolved.agent, to_status: "open") }
+        .to raise_error(Tickets::ChangeStatus::NotAllowed)
+    end
+
+    it "rejects reopening a ticket that is not resolved" do
+      open_ticket = create(:ticket)
+      expect { service.call(ticket: open_ticket, actor: open_ticket.customer, to_status: "open") }
+        .to raise_error(Tickets::ChangeStatus::InvalidTransition)
+
+      working = create(:ticket, :in_progress)
+      expect { service.call(ticket: working, actor: working.customer, to_status: "open") }
+        .to raise_error(Tickets::ChangeStatus::InvalidTransition)
+    end
+  end
+
   describe "invalid changes" do
     it "rejects skipping a step (open to resolved)" do
       expect {

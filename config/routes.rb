@@ -3,7 +3,8 @@ Rails.application.routes.draw do
   resources :passwords, param: :token
   resources :tickets, only: %i[index show new create] do
     resource :claim, only: %i[create destroy] # claim / release
-    resource :status, only: :update           # move to the next status
+    resource :status, only: :update           # next status, or reopen
+    resources :comments, only: :create
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
