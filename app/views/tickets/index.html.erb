@@ -1,0 +1,28 @@
+<h1>Tickets</h1>
+
+<p>
+  <%= link_to "All", tickets_path %> |
+  <% Ticket.statuses.each_key do |s| %>
+    <%= link_to s.humanize, tickets_path(status: s) %> |
+  <% end %>
+  <%= link_to "New ticket", new_ticket_path %>
+</p>
+
+<table>
+  <thead>
+    <tr><th>Title</th><th>Status</th><th>Priority</th><th>Customer</th><th>Agent</th><th>Created</th></tr>
+  </thead>
+  <tbody>
+    <% @tickets.each do |ticket| %>
+      <tr>
+        <td><%= link_to ticket.title, ticket %></td>
+        <td><%= ticket.status.humanize %></td>
+        <td><%= ticket.priority.humanize %></td>
+        <td><%= ticket.customer.name %></td>
+        <td><%= ticket.agent&.name || "Unassigned" %></td>
+        <td><%= l ticket.created_at, format: :short %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+<%= "No tickets found." if @tickets.empty? %>
