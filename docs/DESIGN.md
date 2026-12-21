@@ -28,7 +28,7 @@ Any other jump (e.g. open -> resolved) is rejected by the server.
 |---|---|---|
 | See ticket list | own tickets only | all tickets |
 | Open a ticket | own only (others get 404) | any |
-| Create ticket | yes (for themselves) | yes, on behalf of a chosen customer |
+| Create ticket | yes (for themselves) | no (only customers create tickets) |
 | Claim ticket | no | yes, only if unassigned |
 | Release (unassign) claim | no | only the assigned agent; then any agent can claim it |
 | Change status forward | no | only the assigned agent |
@@ -42,6 +42,6 @@ Any other jump (e.g. open -> resolved) is rejected by the server.
 - **Status changes:** `Tickets::ChangeStatus.call(ticket:, actor:, to_status:)`. It validates the transition and saves the status and history row in one transaction.
 - **Scopes:** `Ticket.visible_to(user)`, `Ticket.with_status(status)`, `Comment.visible_to(user)`. The list uses `includes(:customer, :agent)` to avoid N+1.
 
-## Questions for the reviewer
-1. Can an agent unassign or reassign a ticket after claiming?
-2. Can agents create tickets on behalf of customers?
+## Reviewer answers
+1. Can an agent unassign or reassign a ticket after claiming? The assigned agent can release it, but nobody can assign it straight to another agent.
+2. Can agents create tickets on behalf of customers? No. Only customers create tickets.

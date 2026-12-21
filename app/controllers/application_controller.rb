@@ -8,6 +8,10 @@ class ApplicationController < ActionController::Base
 
   private
 
+  def require_customer
+    head :forbidden unless Current.user&.customer?
+  end
+
   def require_agent
     head :forbidden unless Current.user&.agent?
   end

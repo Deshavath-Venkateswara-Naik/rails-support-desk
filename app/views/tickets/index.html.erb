@@ -7,7 +7,9 @@
       <%= link_to s.humanize, tickets_path(status: s), class: [ "filter", ("active" if @status == s) ] %>
     <% end %>
   </div>
-  <%= link_to "New ticket", new_ticket_path, class: "btn" %>
+  <% if Current.user.customer? %>
+    <%= link_to "New ticket", new_ticket_path, class: "btn" %>
+  <% end %>
 </div>
 
 <% if @tickets.empty? %>
