@@ -36,7 +36,7 @@ Seeds create 2 customers, 2 agents, 21 tickets (with status history) and some co
 ## Features
 
 - Sign in / sign out (no sign-up page; users are seeded). Each user has one role: customer or agent.
-- Customers create tickets (title, description, priority) and see only their own. Agents see all, and can create a ticket for a chosen customer.
+- Customers create tickets (title, description, priority) and see only their own. Agents see all tickets but cannot create them.
 - Ticket list shows customer and assigned agent, with a status filter.
 - Agents claim unassigned tickets. The assigned agent moves a ticket open -> in progress -> resolved. Skipped steps are rejected.
 - Every status change is recorded (who, when, old and new status) and shown on the ticket page.
@@ -56,7 +56,8 @@ Seeds create 2 customers, 2 agents, 21 tickets (with status history) and some co
 ## Assumptions
 
 - Only seeded users exist; there is no sign-up page.
-- Agents can create tickets on behalf of a chosen customer (question sent to the reviewer; working assumption is yes).
+- Only customers create tickets (confirmed by the reviewer). Agents work on tickets but cannot create them.
+- The assigned agent can release a ticket, but nobody can assign it directly to another agent (confirmed by the reviewer).
 - A customer who requests another customer's ticket gets a 404, not a 403, so ticket ids are not revealed.
 - Claiming is a single atomic `UPDATE ... WHERE agent_id IS NULL`, so if two agents race exactly one wins and the other sees "already claimed".
 - Claiming does not change the status; the ticket stays Open until the assigned agent moves it to In progress.

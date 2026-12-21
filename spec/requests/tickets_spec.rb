@@ -94,18 +94,24 @@ RSpec.describe "Tickets", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
     end
 
-    it "lets an agent create a ticket for a chosen customer" do
-      sign_in_as(agent)
-      post tickets_path, params: { ticket: valid[:ticket].merge(customer_id: bob.id) }
-      expect(Ticket.last.customer).to eq(bob)
-    end
-
-    it "does not let an agent create a ticket for another agent or no one" do
+    it "forbids an agent from creating a ticket, even for a customer" do
       sign_in_as(agent)
       expect {
-        post tickets_path, params: { ticket: valid[:ticket].merge(customer_id: agent.id) }
-        post tickets_path, params: valid
+        post tickets_path, params: { ticket: valid[:ticket].merge(customer_id: bob.id) }
       }.not_to change(Ticket, :count)
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "forbids an agent from opening the new-ticket form" do
+      sign_in_as(agent)
+      get new_ticket_path
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "does not show agents a New ticket button" do
+      sign_in_as(agent)
+      get tickets_path
+      expect(response.body).not_to include("New ticket")
     end
 
     it "requires sign-in" do

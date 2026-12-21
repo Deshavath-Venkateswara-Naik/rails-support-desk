@@ -11,12 +11,6 @@
       </ul>
     <% end %>
 
-    <% if @customers %>
-      <div class="field">
-        <%= label_tag "ticket_customer_id", "Customer" %>
-        <%= select_tag "ticket[customer_id]", options_from_collection_for_select(@customers, :id, :name, @ticket.customer_id), prompt: "Select customer", id: "ticket_customer_id" %>
-      </div>
-    <% end %>
     <div class="field"><%= form.label :title %> <%= form.text_field :title %></div>
     <div class="field"><%= form.label :description %> <%= form.text_area :description, rows: 5 %></div>
     <div class="field"><%= form.label :priority %> <%= form.select :priority, Ticket.priorities.keys.map { |p| [ p.humanize, p ] } %></div>

@@ -1,4 +1,7 @@
 class TicketsController < ApplicationController
+  # Only customers create tickets; agents work on them.
+  before_action :require_customer, only: %i[new create]
+
   def index
     @status = params[:status]
     @tickets = Ticket.visible_to(Current.user)
@@ -17,17 +20,15 @@ class TicketsController < ApplicationController
 
   def new
     @ticket = Ticket.new
-    @customers = customers_for_form
   end
 
   def create
     @ticket = Ticket.new(ticket_params)
-    @ticket.customer = Current.user.agent? ? User.customer.find_by(id: params.dig(:ticket, :customer_id)) : Current.user
+    @ticket.customer = Current.user
 
     if @ticket.save
       redirect_to @ticket, notice: "Ticket created."
     else
-      @customers = customers_for_form
       render :new, status: :unprocessable_content
     end
   end
@@ -36,9 +37,5 @@ class TicketsController < ApplicationController
 
   def ticket_params
     params.expect(ticket: [ :title, :description, :priority ])
-  end
-
-  def customers_for_form
-    User.customer.order(:name) if Current.user.agent?
   end
 end

@@ -17,7 +17,7 @@ Adds sign-in, a customer/agent role, ticket creation, and the rule that customer
 ## 3. Permissions (2 min)
 - `show` looks the ticket up with `Ticket.visible_to(Current.user).find(id)`. Someone else's ticket raises `RecordNotFound`, which becomes a **404**.
 - 404, not 403, because 403 would confirm the ticket exists.
-- `create`: a customer's `customer_id` is forced to the signed-in user, and a submitted one is ignored. An agent's chosen customer must be a real customer.
+- `new` and `create` are customer-only (`require_customer`, 403 for agents). The ticket's `customer` is always the signed-in user, and a submitted `customer_id` is ignored.
 - Hiding a button is not security. The checks live in the controller and model, so a hand-made request still fails.
 
 ## 4. Data integrity (1 min)
@@ -35,7 +35,7 @@ Migrations in `db/migrate/`:
 
 ## 6. Open items (1 min)
 - Claiming, status changes and history come in the next PR.
-- Agents creating tickets for customers is an assumption, pending the reviewer's answer.
+- Only customers create tickets (confirmed by the reviewer).
 
 ## Questions to prepare for
 - **Why `Current.user`?** It is a per-request holder for the signed-in user.
