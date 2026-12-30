@@ -1,7 +1,7 @@
 Rails.application.routes.draw do
-  resource :session
-  resources :passwords, param: :token
-  resources :tickets, only: %i[index show new create] do
+  resource :session   #resource singular because a user can only have one session at a time so no ID required
+  resources :passwords, param: :token #resource plural because a user can have multiple password reset requests, param: :token allows us to use the token
+  resources :tickets, only: %i[index show new create] do #resource plural because a user can have multiple tickets, only index, show, new and create actions are allowed here %i is a shorthand for an array of symbols
     resource :claim, only: %i[create destroy] # claim / release
     resource :status, only: :update           # next status, or reopen
     resources :comments, only: :create
